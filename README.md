@@ -9,9 +9,11 @@ evolving toward a distributed microservices architecture.
 
 ## Current Version
 
-`v0.1-product-service-rest`
+`v0.2-product-querying`
 
-The first version implements the Product Service using .NET and Hexagonal Architecture.
+This version extends the Product Service with pagination, searching, filtering,
+sorting, and paginated metadata while maintaining the Hexagonal Architecture
+and CQRS-style separation introduced in v0.1.
 
 ## Architecture
 
@@ -39,6 +41,8 @@ Responsibilities:
 - Queries
 - Handlers
 - Application DTOs
+- Paginated application results
+- Query validation
 
 Examples:
 
@@ -47,10 +51,12 @@ Examples:
 - DeleteProductCommand
 - GetProductsQuery
 - GetProductByIdQuery
+- ProductDto
+- PagedResult<T>
 
 ### Product.Domain
 
-Contains the core business model and business rules.
+Contains the core business model, business rules, and abstractions.
 
 Responsibilities:
 
@@ -58,6 +64,8 @@ Responsibilities:
 - Domain validation
 - Repository abstractions
 - DomainException
+- ProductQueryCriteria
+- PagedData<T>
 
 ### Product.Infrastructure
 
@@ -70,41 +78,124 @@ Responsibilities:
 - ProductDbContext
 - ProductRepository
 - Database migrations
+- Filtering, sorting, and pagination query implementation
 
-## Current Request Flow
+## Request Flows
 
-Example: creating a product.
+### Create Product
 
 POST /api/products
-        ↓
+↓
 CreateProductRequest
-        ↓
+↓
 ProductsController
-        ↓
+↓
 CreateProductCommand
-        ↓
+↓
 CreateProductHandler
-        ↓
+↓
 ProductEntity
-        ↓
+↓
 Domain Validation
-        ↓
+↓
 IProductRepository
-        ↓
+↓
 ProductRepository
-        ↓
+↓
 ProductDbContext
-        ↓
+↓
 SQL Server
+
+### Query Products
+
+GET /api/products
+↓
+GetProductsRequest
+↓
+ProductsController
+↓
+GetProductsQuery
+↓
+GetProductsHandler
+↓
+ProductQueryCriteria
+↓
+IProductRepository
+↓
+ProductRepository
+↓
+EF Core IQueryable
+↓
+Filtering
+↓
+CountAsync()
+↓
+Sorting
+↓
+Skip / Take
+↓
+SQL Server
+↓
+PagedData<ProductEntity>
+↓
+ProductDto mapping
+↓
+PagedResult<ProductDto>
+↓
+HTTP Response
 
 ## Implemented Features
 
-- Product REST API
+### Product CRUD
+
 - Create product
 - Get all products
 - Get product by ID
 - Update product
 - Delete product
+
+### Product Querying
+
+- Pagination with `Page` and `PageSize`
+- Search products by name
+- Filter by minimum price
+- Filter by maximum price
+- Sort by product name
+- Sort by product price
+- Ascending and descending sorting
+- Total record count
+- Total page calculation
+- Generic paginated results
+- Query parameter validation
+- Efficient EF Core queries using `IQueryable`
+
+Example:
+
+```http
+GET /api/products?page=1&pageSize=10&search=laptop&minPrice=500&maxPrice=20000&sortBy=price&sortDirection=desc
+```
+
+Example response:
+
+```json
+{
+  "items": [
+    {
+      "id": "00000000-0000-0000-0000-000000000000",
+      "name": "Laptop",
+      "price": 15000,
+      "stock": 5
+    }
+  ],
+  "page": 1,
+  "pageSize": 10,
+  "totalCount": 1,
+  "totalPages": 1
+}
+```
+
+### Architecture & Backend
+
 - Hexagonal Architecture
 - CQRS-style Commands and Queries
 - Repository Pattern
@@ -112,15 +203,18 @@ SQL Server
 - Entity Framework Core
 - SQL Server
 - Domain validation
-- Custom DomainException
+- Custom `DomainException`
 - Global exception handling middleware
 - HTTP status code handling
+- Request and response DTOs
+- Generic models with `PagedData<T>` and `PagedResult<T>`
 
 ## Technologies
 
 - .NET 8
 - ASP.NET Core Web API
 - Entity Framework Core
+- LINQ
 - SQL Server
 - Swagger / OpenAPI
 - Git
@@ -137,12 +231,17 @@ SQL Server
 - Domain validation
 - Global exception handling
 
-### v0.2 — Product Query Improvements 🚧
+### v0.2 — Product Query Improvements ✅
 
 - Pagination
-- Filtering
 - Searching
+- Price filtering
 - Sorting
+- `ProductQueryCriteria`
+- `PagedData<T>`
+- `PagedResult<T>`
+- Total record count
+- Total page calculation
 - Efficient EF Core queries
 
 ### Future
