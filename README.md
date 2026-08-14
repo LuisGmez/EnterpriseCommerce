@@ -9,11 +9,10 @@ evolving toward a distributed microservices architecture.
 
 ## Current Version
 
-`v0.2-product-querying`
+`v0.3-graphql`
 
-This version extends the Product Service with pagination, searching, filtering,
-sorting, and paginated metadata while maintaining the Hexagonal Architecture
-and CQRS-style separation introduced in v0.1.
+This version introduces GraphQL as an additional API interface alongside REST,
+while reusing the REMOVED_USERme Application, Domain, and Infrastructure layers.
 
 ## Architecture
 
@@ -26,8 +25,12 @@ Entry point of the application.
 Responsibilities:
 
 - REST endpoints
+- GraphQL endpoint
 - HTTP request/response handling
-- Request DTOs
+- REST request DTOs
+- GraphQL Queries and Mutations
+- GraphQL Inputs and Payloads
+- GraphQL error handling
 - Global exception middleware
 - Dependency injection bootstrap
 
@@ -80,10 +83,48 @@ Responsibilities:
 - Database migrations
 - Filtering, sorting, and pagination query implementation
 
-## Request Flows
+## API Interfaces
+
+The Product Service currently exposes two API interfaces:
+
+- REST
+- GraphQL
+
+Both interfaces reuse the REMOVED_USERme Application use cases, Domain model, and
+Infrastructure implementations.
+
+```text
+REST
+  │
+  └── ProductsController
+            │
+            ├──────────────┐
+                           │
+GraphQL                    │
+  │                        │
+  ├── ProductQuery         │
+  └── ProductMutation      │
+            │              │
+            └──────────────┘
+                   │
+                   ▼
+          Product.Application
+                   │
+                   ▼
+            Product.Domain
+                   │
+                   ▼
+        Product.Infrastructure
+                   │
+                   ▼
+              SQL Server
+```
+
+## REST Request Flows
 
 ### Create Product
 
+```text
 POST /api/products
 ↓
 CreateProductRequest
@@ -105,9 +146,11 @@ ProductRepository
 ProductDbContext
 ↓
 SQL Server
+```
 
 ### Query Products
 
+```text
 GET /api/products
 ↓
 GetProductsRequest
@@ -143,6 +186,61 @@ ProductDto mapping
 PagedResult<ProductDto>
 ↓
 HTTP Response
+```
+
+## GraphQL Request Flows
+
+### Query Product By ID
+
+```text
+GraphQL Query
+↓
+ProductQuery
+↓
+GetProductByIdQuery
+↓
+GetProductByIdHandler
+↓
+IProductRepository
+↓
+ProductRepository
+↓
+Entity Framework Core
+↓
+SQL Server
+↓
+ProductDto
+↓
+GraphQL Response
+```
+
+### Create Product
+
+```text
+GraphQL Mutation
+↓
+CreateProductInput
+↓
+ProductMutation
+↓
+CreateProductCommand
+↓
+CreateProductHandler
+↓
+ProductEntity
+↓
+Domain Validation
+↓
+IProductRepository
+↓
+ProductRepository
+↓
+SQL Server
+↓
+CreateProductPayload
+↓
+GraphQL Response
+```
 
 ## Implemented Features
 
@@ -169,7 +267,7 @@ HTTP Response
 - Query parameter validation
 - Efficient EF Core queries using `IQueryable`
 
-Example:
+REST example:
 
 ```http
 GET /api/products?page=1&pageSize=10&search=laptop&minPrice=500&maxPrice=20000&sortBy=price&sortDirection=desc
@@ -194,6 +292,104 @@ Example response:
 }
 ```
 
+### GraphQL
+
+- GraphQL endpoint using Hot Chocolate
+- REST and GraphQL running in parallel
+- Query all products
+- Query product by ID
+- Create product mutation
+- Update product mutation
+- Delete product mutation
+- GraphQL Input types
+- GraphQL Payload types
+- Pagination through GraphQL
+- Searching through GraphQL
+- Price filtering through GraphQL
+- Sorting through GraphQL
+- Selective field retrieval
+- Domain error handling
+- Validation error handling
+- Internal error handling
+- Exception details hidden from clients
+
+GraphQL query example:
+
+```graphql
+query {
+  products(
+    input: {
+      page: 1
+      pageSize: 10
+      minPrice: 500
+      maxPrice: 20000
+      sortBy: "price"
+      sortDirection: "desc"
+    }
+  ) {
+    items {
+      id
+      name
+      price
+      stock
+    }
+    page
+    pageSize
+    totalCount
+    totalPages
+  }
+}
+```
+
+GraphQL mutation example:
+
+```graphql
+mutation {
+  createProduct(
+    input: {
+      name: "Laptop"
+      price: 15000
+      stock: 5
+    }
+  ) {
+    id
+    mesREMOVED_USERge
+  }
+}
+```
+
+### GraphQL Error Handling
+
+GraphQL errors are translated into client-REMOVED_USERfe error codes.
+
+```text
+DomainException
+→ DOMAIN_ERROR
+
+ArgumentException
+→ VALIDATION_ERROR
+
+Unexpected Exception
+→ INTERNAL_ERROR
+```
+
+Example:
+
+```json
+{
+  "errors": [
+    {
+      "mesREMOVED_USERge": "Product price must be greater than zero.",
+      "extensions": {
+        "code": "DOMAIN_ERROR"
+      }
+    }
+  ]
+}
+```
+
+Internal exception details and stack traces are not exposed to GraphQL clients.
+
 ### Architecture & Backend
 
 - Hexagonal Architecture
@@ -204,15 +400,19 @@ Example response:
 - SQL Server
 - Domain validation
 - Custom `DomainException`
-- Global exception handling middleware
+- Global REST exception handling middleware
+- GraphQL error filtering
 - HTTP status code handling
-- Request and response DTOs
+- REST Request and Response DTOs
+- GraphQL Inputs and Payloads
 - Generic models with `PagedData<T>` and `PagedResult<T>`
+- Shared Application use cases between REST and GraphQL
 
 ## Technologies
 
 - .NET 8
 - ASP.NET Core Web API
+- Hot Chocolate GraphQL
 - Entity Framework Core
 - LINQ
 - SQL Server
@@ -244,10 +444,26 @@ Example response:
 - Total page calculation
 - Efficient EF Core queries
 
+### v0.3 — GraphQL ✅
+
+- Hot Chocolate GraphQL server
+- Product queries
+- Product mutations
+- GraphQL Input types
+- GraphQL Payload types
+- Pagination, filtering, searching, and sorting
+- Selective field retrieval
+- GraphQL error filtering
+- `DOMAIN_ERROR`
+- `VALIDATION_ERROR`
+- `INTERNAL_ERROR`
+- Hidden internal exception details
+- REST and GraphQL sharing the REMOVED_USERme Application use cases
+
 ### Future
 
-- GraphQL
 - JWT Authentication
+- Authorization
 - User Service
 - API Gateway with YARP
 - Angular frontend

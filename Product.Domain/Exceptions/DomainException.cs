@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Product.Domain.Exceptions
+﻿namespace Product.Domain.Exceptions
 {
     public class DomainException : Exception
     {

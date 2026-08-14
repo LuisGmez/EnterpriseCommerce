@@ -1,3 +1,6 @@
+using Product.API.GraphQL.Errors;
+using Product.API.GraphQL.Mutations;
+using Product.API.GraphQL.Queries;
 using Product.API.Middlaware;
 using Product.Application.DependencyInjection;
 using Product.Infrastructure.DependencyInjection;
@@ -12,6 +15,15 @@ namespace Product.API
             var builder = WebApplication.CreateBuilder(args);
 
             // Add services to the container.
+            builder.Services
+                 .AddGraphQLServer()
+                 .AddQueryType<ProductQuery>()
+                 .AddMutationType<ProductMutation>()
+                 .AddErrorFilter<GraphQLErrorFilter>()
+                 .ModifyRequestOptions(options =>
+                 {
+                    options.IncludeExceptionDetails = false;
+                 });
             builder.Services.AddProductApplication();
             builder.Services.AddProductInfrastructure(
             builder.Configuration);
@@ -38,6 +50,8 @@ namespace Product.API
             app.UseAuthorization();
 
             app.MapControllers();
+
+            app.MapGraphQL();
 
             app.Run();
         }

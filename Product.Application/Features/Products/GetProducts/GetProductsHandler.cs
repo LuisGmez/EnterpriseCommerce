@@ -1,4 +1,4 @@
-﻿using Product.Application.common.Models;
+﻿using Product.Application.Common.Models;
 using Product.Application.DTOs;
 using Product.Domain.Interfaces;
 using Product.Domain.Models;
