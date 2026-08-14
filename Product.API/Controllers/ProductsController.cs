@@ -51,9 +51,17 @@ namespace Product.API.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAll()
+        public async Task<IActionResult> GetAll(
+            [FromQuery] GetProductsRequest request)
         {
-            var query = new GetProductsQuery();
+            var query = new GetProductsQuery(
+                request.Page,
+                request.PageSize,
+                request.Search,
+                request.MinPrice,
+                request.MaxPrice,
+                request.SortBy,
+                request.SortDirection);
 
             var product = await _getProductsHandler.Handler(query);
 

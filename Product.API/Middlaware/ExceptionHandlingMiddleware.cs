@@ -1,4 +1,4 @@
-﻿using Product.API.DTOs;
+﻿using Product.API.DTOs.Responses;
 using Product.Domain.Exceptions;
 
 namespace Product.API.Middlaware
@@ -20,6 +20,16 @@ namespace Product.API.Middlaware
             }
             catch (DomainException ex) {
                 context.Response.StatusCode = StatusCodes.Status400BadRequest;
+
+                await context.Response.WriteAsJsonAsync(
+                    new ErrorResponse(
+                        StatusCodes.Status400BadRequest,
+                        ex.MesREMOVED_USERge));
+            }
+            catch (ArgumentException ex)
+            {
+                context.Response.StatusCode =
+                    StatusCodes.Status400BadRequest;
 
                 await context.Response.WriteAsJsonAsync(
                     new ErrorResponse(
