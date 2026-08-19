@@ -11,7 +11,7 @@ namespace Product.Application.Features.Products.DeleteProduct
             _productRepository = productRepository;
         }
 
-        public async Task<bool> Handler(DeleteProductCommand command)
+        public async Task<bool> Handle(DeleteProductCommand command)
         {
             var product = await _productRepository.GetById(command.Id);
 

@@ -2,5 +2,5 @@
 {
     public record ErrorResponse(
         int Status,
-        string MesREMOVED_USERge);
+        string Message);
 }

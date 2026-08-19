@@ -3,18 +3,26 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.8.34309.116
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Product.API", "Product.API\Product.API.csproj", "{98713C75-4CE0-474D-A168-AEB68137E7C5}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Product.API", "Product.API\Product.API.csproj", "{98713C75-4CE0-474D-A168-AEB68137E7C5}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Product.Domain", "Product.Domain\Product.Domain.csproj", "{8BC2E142-BC28-4C56-AB49-B8B3C07BD127}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Product.Domain", "Product.Domain\Product.Domain.csproj", "{8BC2E142-BC28-4C56-AB49-B8B3C07BD127}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Product.Application", "Product.Application\Product.Application.csproj", "{1CFA4E03-6E3D-4FC1-BE38-99AB130DB5B2}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Product.Application", "Product.Application\Product.Application.csproj", "{1CFA4E03-6E3D-4FC1-BE38-99AB130DB5B2}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Product.Infrastructure", "Product.Infrastructure\Product.Infrastructure.csproj", "{B2D56F48-AE58-4734-BA15-D1DDBCC9EC22}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Product.Infrastructure", "Product.Infrastructure\Product.Infrastructure.csproj", "{B2D56F48-AE58-4734-BA15-D1DDBCC9EC22}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Elementos de la solución", "Elementos de la solución", "{E53EB1A8-7D56-438E-985F-BD78CEAD29F9}"
 	ProjectSection(SolutionItems) = preProject
 		README.md = README.md
 	EndProjectSection
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "User.API", "User.API\User.API.csproj", "{B816D7B0-A169-4C4D-B2E5-8C1DD7F3E7C0}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "User.Domain", "User.Domain\User.Domain.csproj", "{0E72DA40-81C5-4A91-8735-9C24104BEAE6}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "User.Application", "User.Application\User.Application.csproj", "{6C5F820E-B398-4B77-8404-9DDC7087909E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "User.Infrastructure", "User.Infrastructure\User.Infrastructure.csproj", "{F9753FB8-A033-4F07-93D7-F817C70B715C}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -38,6 +46,22 @@ Global
 		{B2D56F48-AE58-4734-BA15-D1DDBCC9EC22}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{B2D56F48-AE58-4734-BA15-D1DDBCC9EC22}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{B2D56F48-AE58-4734-BA15-D1DDBCC9EC22}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B816D7B0-A169-4C4D-B2E5-8C1DD7F3E7C0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B816D7B0-A169-4C4D-B2E5-8C1DD7F3E7C0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B816D7B0-A169-4C4D-B2E5-8C1DD7F3E7C0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B816D7B0-A169-4C4D-B2E5-8C1DD7F3E7C0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0E72DA40-81C5-4A91-8735-9C24104BEAE6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0E72DA40-81C5-4A91-8735-9C24104BEAE6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0E72DA40-81C5-4A91-8735-9C24104BEAE6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0E72DA40-81C5-4A91-8735-9C24104BEAE6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6C5F820E-B398-4B77-8404-9DDC7087909E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6C5F820E-B398-4B77-8404-9DDC7087909E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6C5F820E-B398-4B77-8404-9DDC7087909E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6C5F820E-B398-4B77-8404-9DDC7087909E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F9753FB8-A033-4F07-93D7-F817C70B715C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F9753FB8-A033-4F07-93D7-F817C70B715C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F9753FB8-A033-4F07-93D7-F817C70B715C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F9753FB8-A033-4F07-93D7-F817C70B715C}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

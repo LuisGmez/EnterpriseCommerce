@@ -1,4 +1,6 @@
-﻿using Product.API.DTOs.Responses;
+﻿using FluentValidation;
+using Product.API.DTOs.Responses;
+using Product.Application.Exceptions;
 using Product.Domain.Exceptions;
 
 namespace Product.API.Middlaware
@@ -24,7 +26,17 @@ namespace Product.API.Middlaware
                 await context.Response.WriteAsJsonAsync(
                     new ErrorResponse(
                         StatusCodes.Status400BadRequest,
-                        ex.MesREMOVED_USERge));
+                        ex.Message));
+            }
+            catch (NotFoundException ex)
+            {
+                context.Response.StatusCode =
+                    StatusCodes.Status404NotFound;
+
+                await context.Response.WriteAsJsonAsync(
+                    new ErrorResponse(
+                        StatusCodes.Status404NotFound,
+                        ex.Message));
             }
             catch (ArgumentException ex)
             {
@@ -34,7 +46,21 @@ namespace Product.API.Middlaware
                 await context.Response.WriteAsJsonAsync(
                     new ErrorResponse(
                         StatusCodes.Status400BadRequest,
-                        ex.MesREMOVED_USERge));
+                        ex.Message));
+            }
+            catch (ValidationException ex)
+            {
+                context.Response.StatusCode =
+                    StatusCodes.Status400BadRequest;
+
+                var message = string.Join(
+                    " ",
+                    ex.Errors.Select(error => error.ErrorMessage));
+
+                await context.Response.WriteAsJsonAsync(
+                    new ErrorResponse(
+                        StatusCodes.Status400BadRequest,
+                        message));
             }
             catch (Exception)
             {

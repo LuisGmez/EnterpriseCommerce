@@ -21,7 +21,7 @@ namespace Product.API.GraphQL.Queries
                 input.SortBy,
                 input.SortDirection);
 
-            return await handler.Handler(query);
+            return await handler.Handle(query);
         }
 
         public async Task<ProductDto?> GetProductById(
@@ -30,7 +30,7 @@ namespace Product.API.GraphQL.Queries
             {
             var query = new GetProductByIdQuery(id);
 
-            return await handler.Handler(query);
+            return await handler.Handle(query);
         }
     }
 }

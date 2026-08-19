@@ -1,4 +1,5 @@
-﻿using Product.Domain.Interfaces;
+﻿using Product.Application.Exceptions;
+using Product.Domain.Interfaces;
 
 namespace Product.Application.Features.Products.UpdateProduct
 {
@@ -11,12 +12,13 @@ namespace Product.Application.Features.Products.UpdateProduct
             _productRepository = productRepository;
         }
 
-        public async Task<bool> Handler(UpdateProductCommand command)
+        public async Task Handle(UpdateProductCommand command)
         {
             var product = await _productRepository.GetById(command.Id);
 
-            if (product is null) {
-                return false;
+            if (product is null)
+            {
+                throw new NotFoundException("Product not found.");
             }
 
             product.Update(
@@ -25,8 +27,6 @@ namespace Product.Application.Features.Products.UpdateProduct
                 command.Stock);
 
             await _productRepository.Update(product);
-
-            return true;
         }
     }
 }

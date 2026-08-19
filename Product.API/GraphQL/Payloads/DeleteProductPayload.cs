@@ -2,5 +2,5 @@
 {
     public record DeleteProductPayload(
         bool Success,
-        string MesREMOVED_USERge);
+        string Message);
 }

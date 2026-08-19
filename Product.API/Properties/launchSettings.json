@@ -11,7 +11,7 @@
   "profiles": {
     "http": {
       "commandName": "Project",
-      "dotnetRunMesREMOVED_USERges": true,
+      "dotnetRunMessages": true,
       "launchBrowser": true,
       "launchUrl": "swagger",
       "applicationUrl": "http://localhost:5094",
@@ -21,7 +21,7 @@
     },
     "https": {
       "commandName": "Project",
-      "dotnetRunMesREMOVED_USERges": true,
+      "dotnetRunMessages": true,
       "launchBrowser": true,
       "launchUrl": "swagger",
       "applicationUrl": "https://localhost:7050;http://localhost:5094",

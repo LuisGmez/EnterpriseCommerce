@@ -2,6 +2,6 @@
 {
     public class DomainException : Exception
     {
-        public DomainException(string mesREMOVED_USERge): base(mesREMOVED_USERge) { }
+        public DomainException(string message): base(message) { }
     }
 }

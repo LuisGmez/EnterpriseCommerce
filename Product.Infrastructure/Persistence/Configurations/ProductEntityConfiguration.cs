@@ -2,11 +2,12 @@
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Product.Domain.Entities;
 
-namespace Product.Infrastructure.Configurations
+namespace Product.Infrastructure.Persistence.Configurations
 {
     public class ProductEntityConfiguration : IEntityTypeConfiguration<ProductEntity>
     {
-        public void Configure(EntityTypeBuilder<ProductEntity> builder) {
+        public void Configure(EntityTypeBuilder<ProductEntity> builder)
+        {
             builder.ToTable("products");
 
             builder.HasKey(x => x.Id);

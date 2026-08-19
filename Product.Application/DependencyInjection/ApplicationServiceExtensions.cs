@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using FluentValidation;
+using Microsoft.Extensions.DependencyInjection;
 using Product.Application.Features.Products.CreateProduct;
 using Product.Application.Features.Products.DeleteProduct;
 using Product.Application.Features.Products.GetProductById;
@@ -17,6 +18,9 @@ namespace Product.Application.DependencyInjection
             services.AddScoped<GetProductByIdHandler>();
             services.AddScoped<DeleteProductHandler>();
             services.AddScoped<UpdateProductHandler>();
+
+            services.AddValidatorsFromAssemblyContaining<
+                GetProductsQueryValidator>();
 
             return services;
         }

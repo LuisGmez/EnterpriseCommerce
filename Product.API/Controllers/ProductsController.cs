@@ -1,5 +1,9 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Product.API.DTOs.Requests;
+using Product.API.DTOs.Responses;
+using Product.Application.Common.Models;
+using Product.Application.DTOs;
 using Product.Application.Features.Products.CreateProduct;
 using Product.Application.Features.Products.DeleteProduct;
 using Product.Application.Features.Products.GetProductById;
@@ -33,8 +37,12 @@ namespace Product.API.Controllers
             _updateProductHandler = updateProductHandler;
         }
 
-
+        [Authorize(Roles = "Admin")]
         [HttpPost]
+        [ProducesResponseType(typeof(CreateProductResponse), StatusCodes.Status201Created)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
         public async Task<IActionResult> Create(CreateProductRequest request)
         {
             var command = new CreateProductCommand(
@@ -47,10 +55,13 @@ namespace Product.API.Controllers
             return CreatedAtAction(
                 nameof(GetById),
                 new { id },
-                new { id });
+                new CreateProductResponse(id));
         }
 
+        [Authorize]
         [HttpGet]
+        [ProducesResponseType(typeof(PagedResult<ProductDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
         public async Task<IActionResult> GetAll(
             [FromQuery] GetProductsRequest request)
         {
@@ -63,40 +74,47 @@ namespace Product.API.Controllers
                 request.SortBy,
                 request.SortDirection);
 
-            var product = await _getProductsHandler.Handler(query);
+            var result = await _getProductsHandler.Handle(query);
 
-            return Ok(product);
+            return Ok(result);
         }
 
-        [HttpGet("{id}")]
+        [Authorize]
+        [HttpGet("{id:guid}")]
+        [ProducesResponseType(typeof(ProductDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
         public async Task<IActionResult> GetById(Guid id)
         {
             var query = new GetProductByIdQuery(id);
 
-            var product = await _getProductByIdHandler.Handler(query);
+            var product = await _getProductByIdHandler.Handle(query);
 
-            if (product is null) {
-                return NotFound();
-            }
             return Ok(product);
         }
 
-        [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin")]
+        [HttpDelete("{id:guid}")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
         public async Task<IActionResult> Delete(Guid id)
         {
             var command = new DeleteProductCommand(id);
 
-            var deleted = await _deleteProductHandler.Handler(command);
-
-            if (!deleted)
-            {
-                return NotFound();
-            }
+            await _deleteProductHandler.Handle(command);
 
             return NoContent();
         }
 
-        [HttpPatch("{id}")]
+        [Authorize(Roles = "Admin")]
+        [HttpPatch("{id:guid}")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
         public async Task<IActionResult> Update(
             Guid id,
             UpdateProductRequest request)
@@ -107,16 +125,9 @@ namespace Product.API.Controllers
                 request.Price,
                 request.Stock);
 
-            var updated = await _updateProductHandler.Handler(updateCommand);
-
-            if(!updated)
-            {
-                return NotFound();
-            }
+            await _updateProductHandler.Handle(updateCommand);
 
             return NoContent();
         }
-
-
     }
 }

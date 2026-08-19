@@ -1,4 +1,5 @@
-﻿using Product.Application.Common.Models;
+﻿using FluentValidation;
+using Product.Application.Common.Models;
 using Product.Application.DTOs;
 using Product.Domain.Interfaces;
 using Product.Domain.Models;
@@ -8,24 +9,18 @@ namespace Product.Application.Features.Products.GetProducts
     public class GetProductsHandler
     {
         private readonly IProductRepository _productRepository;
+        private readonly IValidator<GetProductsQuery> _validator;
 
-        public GetProductsHandler(IProductRepository productRepository) { 
+        public GetProductsHandler(
+            IProductRepository productRepository,
+            IValidator<GetProductsQuery> validator) { 
             _productRepository = productRepository;
+            _validator = validator;
         }
 
-        public async Task<PagedResult<ProductDto>> Handler(GetProductsQuery query)
+        public async Task<PagedResult<ProductDto>> Handle(GetProductsQuery query)
         {
-            if(query.Page < 1)
-            {
-                throw new ArgumentException(
-                    "Page must be greater than or equal to 1.");
-            }
-
-            if (query.PageSize < 1 || query.PageSize > 100)
-            {
-                throw new ArgumentException(
-                    "PageSize must be between 1 and 100.");
-            }
+            await _validator.ValidateAndThrowAsync(query);
 
             var criteria = new ProductQueryCriteria
             {

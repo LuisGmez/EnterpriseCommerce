@@ -2,5 +2,5 @@
 {
     public record CreateProductPayload(
         Guid Id,
-        string MesREMOVED_USERge);
+        string Message);
 }

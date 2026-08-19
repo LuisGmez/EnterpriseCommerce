@@ -34,13 +34,11 @@ namespace Product.API.GraphQL.Mutations
                 input.Price,
                 input.Stock);
 
-            var success = await handler.Handler(command);
+            await handler.Handle(command);
 
             return new UpdateProductPayload(
-                success,
-                success
-                    ? "Product updated successfully."
-                    : "Product not found.");
+                true,
+                "Product updated successfully.");
         }
 
         public async Task<DeleteProductPayload> DeleteProduct(
@@ -49,13 +47,11 @@ namespace Product.API.GraphQL.Mutations
         {
             var command = new DeleteProductCommand(id);
 
-            var success = await handler.Handler(command);
+            await handler.Handle(command);
 
             return new DeleteProductPayload(
-                success,
-                success
-                    ? "Product deleted successfully."
-                    : "Product not found.");
+                true,
+                "Product deleted successfully.");
         }
     }
 }

@@ -1,4 +1,5 @@
 ﻿using Product.Application.DTOs;
+using Product.Application.Exceptions;
 using Product.Domain.Interfaces;
 
 namespace Product.Application.Features.Products.GetProductById
@@ -12,13 +13,13 @@ namespace Product.Application.Features.Products.GetProductById
             _productRepository = productRepository;
         }
 
-        public async Task<ProductDto?> Handler(GetProductByIdQuery query)
+        public async Task<ProductDto> Handle(GetProductByIdQuery query)
         {
             var product = await _productRepository.GetById(query.Id);
 
             if (product is null)
             {
-                return null;
+                throw new NotFoundException("Product not found.");
             }
 
             return new ProductDto(

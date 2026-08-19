@@ -1,5 +1,5 @@
-﻿using HotChocolate;
-using HotChocolate.Execution;
+﻿using HotChocolate.Execution;
+using Product.Application.Exceptions;
 using Product.Domain.Exceptions;
 
 namespace Product.API.GraphQL.Errors
@@ -10,19 +10,26 @@ namespace Product.API.GraphQL.Errors
 
             if (error.Exception is DomainException domainException) {
                 return error
-                    .WithMesREMOVED_USERge(domainException.MesREMOVED_USERge)
+                    .WithMessage(domainException.Message)
                     .WithCode("DOMAIN_ERROR");
+            }
+
+            if (error.Exception is NotFoundException notFoundException)
+            {
+                return error
+                    .WithMessage(notFoundException.Message)
+                    .WithCode("NOT_FOUND");
             }
 
             if (error.Exception is ArgumentException argumentException)
             {
                 return error
-                    .WithMesREMOVED_USERge(argumentException.MesREMOVED_USERge)
+                    .WithMessage(argumentException.Message)
                     .WithCode("VALIDATION_ERROR");
             }
 
             return error
-                .WithMesREMOVED_USERge("An unexpected error occurred.")
+                .WithMessage("An unexpected error occurred.")
                 .WithCode("INTERNAL_ERROR");
 
         }
