@@ -9,55 +9,174 @@ evolving toward a distributed microservices architecture.
 
 ## Current Version
 
-`v0.4-auth`
+`v0.5-gateway`
 
-This version introduces a dedicated User Service, JWT authentication,
-role-based authorization, secure password hashing, user administration,
-FluentValidation, standardized HTTP error handling, and protected Product
-operations.
+This version introduces an API Gateway using YARP as the primary entry point
+for REST clients.
 
-The system currently contains two independent services:
+The Gateway routes requests to the Product and User services while keeping
+both microservices independently deployable and responsible for their own
+application, domain, infrastructure, authentication, and authorization logic.
 
+The Gateway also provides a centralized Swagger UI for exploring and testing
+the REST APIs through a single entry point.
+
+The system currently contains:
+
+- EnterpriseCommerce Gateway
 - Product Service
 - User Service
 
-Each service follows a layered architecture with separate Application, Domain,
-Infrastructure, and API projects.
+Each microservice follows a layered architecture with separate Application,
+Domain, Infrastructure, and API projects.
 
-## Current Architecture
+---
+
+# Current Architecture
 
 ```text
-                         Client
-                           │
-             ┌─────────────┴─────────────┐
-             │                           │
-             ▼                           ▼
-         User.API                   Product.API
-             │                           │
-      Register / Login             REST / GraphQL
-      User Management              Product Management
-      JWT Generation               JWT Validation
-             │                           │
-             ▼                           ▼
-      User.Application            Product.Application
-             │                           │
-             ▼                           ▼
-        User.Domain                 Product.Domain
-             │                           │
-             ▼                           ▼
-     User.Infrastructure         Product.Infrastructure
-             │                           │
-             ▼                           ▼
-        User Database              Product Database
+                           Client
+                              │
+                              ▼
+                 EnterpriseCommerce.Gateway
+                         YARP Reverse Proxy
+                              │
+                  ┌───────────┴───────────┐
+                  │                       │
+                  ▼                       ▼
+              User.API                Product.API
+                  │                       │
+          Register / Login          REST / GraphQL
+          User Management          Product Management
+          JWT Generation           JWT Validation
+                  │                       │
+                  ▼                       ▼
+          User.Application        Product.Application
+                  │                       │
+                  ▼                       ▼
+             User.Domain             Product.Domain
+                  │                       │
+                  ▼                       ▼
+         User.Infrastructure     Product.Infrastructure
+                  │                       │
+                  ▼                       ▼
+            User Database          Product Database
 ```
 
-The User Service generates JWT access tokens.
+The API Gateway is the primary REST entry point for clients.
 
-The Product Service validates those tokens and uses role-based authorization
-to protect product operations.
+Requests to:
 
-An API Gateway will be introduced in the next phase so clients no longer need
-to communicate directly with each service.
+```text
+/api/users/**
+```
+
+are routed to the User Service.
+
+Requests to:
+
+```text
+/api/products/**
+```
+
+are routed to the Product Service.
+
+The Gateway does not currently authenticate JWT tokens itself. Authorization
+headers are forwarded through YARP and validated by the destination
+microservice.
+
+The User Service remains responsible for generating JWT access tokens.
+
+The Product Service validates those tokens and applies role-based
+authorization to protected Product operations.
+
+---
+
+# API Gateway
+
+EnterpriseCommerce uses YARP (Yet Another Reverse Proxy) as its API Gateway.
+
+The Gateway provides a single REST entry point for clients and routes requests
+to the appropriate microservice.
+
+## Gateway Routing
+
+```text
+Client
+  │
+  ▼
+EnterpriseCommerce.Gateway
+  │
+  ├── /api/users/**
+  │        ↓
+  │     user-route
+  │        ↓
+  │     user-cluster
+  │        ↓
+  │     User.API
+  │
+  └── /api/products/**
+           ↓
+       product-route
+           ↓
+       product-cluster
+           ↓
+       Product.API
+```
+
+YARP routing is configured using three main concepts:
+
+- Route — determines which incoming requests match.
+- Cluster — represents a logical group of destinations.
+- Destination — represents a concrete service instance.
+
+Current routing:
+
+```text
+/api/users/**    → User Service
+/api/products/** → Product Service
+```
+
+## Authentication Through the Gateway
+
+JWT authentication continues to be handled by the destination services.
+
+```text
+Client
+  │
+  │ Authorization: Bearer <JWT>
+  ▼
+API Gateway
+  │
+  │ Authorization header forwarded by YARP
+  ▼
+Product.API
+  │
+  ▼
+JWT Authentication
+  │
+  ▼
+Role Authorization
+  │
+  ▼
+Application Handler
+```
+
+This keeps the Gateway focused on routing while each microservice remains
+responsible for its own security rules.
+
+## Gateway Swagger
+
+The Gateway provides a centralized Swagger UI that exposes both REST APIs.
+
+```text
+Gateway Swagger
+├── Product API
+└── User API
+```
+
+The OpenAPI documents are accessed through Gateway proxy routes, allowing API
+operations to be tested using the Gateway as the entry point.
 
 ---
 
@@ -278,6 +397,8 @@ GraphQL                    │
 
 The User Service currently exposes REST endpoints.
 
+REST clients can access both Product and User APIs through the API Gateway.
+
 ---
 
 # Authentication
@@ -286,6 +407,10 @@ The User Service currently exposes REST endpoints.
 
 ```text
 POST /api/users/register
+↓
+API Gateway
+↓
+User.API
 ↓
 RegisterUserRequest
 ↓
@@ -356,6 +481,10 @@ Domain validation remains responsible for protecting the internal state of
 ```text
 POST /api/users/login
 ↓
+API Gateway
+↓
+User.API
+↓
 LoginUserRequest
 ↓
 LoginUserCommand
@@ -369,6 +498,8 @@ Password verification
 IJwtTokenGenerator
 ↓
 JWT
+↓
+API Gateway
 ↓
 200 OK
 ```
@@ -459,6 +590,9 @@ An unauthenticated request receives:
 ```text
 401 Unauthorized
 ```
+
+Authorization continues to be enforced by the destination microservice after
+the request has passed through the API Gateway.
 
 ---
 
@@ -560,6 +694,10 @@ This rule also prevents the final remaining Admin from deleting themselves.
 ```text
 POST /api/products
 ↓
+API Gateway
+↓
+Product.API
+↓
 JWT Authentication
 ↓
 Admin Authorization
@@ -591,6 +729,10 @@ SQL Server
 
 ```text
 GET /api/products
+↓
+API Gateway
+↓
+Product.API
 ↓
 JWT Authentication
 ↓
@@ -627,6 +769,10 @@ PagedData<ProductEntity>
 ProductDto mapping
 ↓
 PagedResult<ProductDto>
+↓
+Product.API
+↓
+API Gateway
 ↓
 HTTP Response
 ```
@@ -914,6 +1060,18 @@ Swagger documents expected responses such as:
 Swagger also supports JWT Bearer authentication, allowing protected endpoints
 to be tested directly from the Swagger UI.
 
+The API Gateway provides a centralized Swagger UI containing:
+
+```text
+Product API
+User API
+```
+
+The Product and User OpenAPI documents are accessed through YARP proxy routes.
+
+This allows REST operations to be tested through the Gateway rather than
+requiring clients to directly access each microservice.
+
 ---
 
 # Security
@@ -933,6 +1091,8 @@ Current security practices include:
 - Internal exception details hidden from clients
 - Admin self-deletion protection
 - Separate User and Product databases
+- Authorization headers forwarded through the API Gateway
+- Authentication and authorization remain enforced by destination services
 
 ---
 
@@ -941,6 +1101,11 @@ Current security practices include:
 Implemented architectural concepts:
 
 - Microservice-oriented architecture
+- API Gateway
+- Reverse Proxy
+- YARP routing
+- Routes, Clusters, and Destinations
+- Centralized REST entry point
 - Hexagonal Architecture
 - CQRS-style Commands and Queries
 - Repository Pattern
@@ -962,6 +1127,7 @@ Implemented architectural concepts:
 - Generic models with `PagedData<T>` and `PagedResult<T>`
 - Shared Product Application use cases between REST and GraphQL
 - Independent Product and User persistence
+- Centralized Swagger UI through the API Gateway
 
 ---
 
@@ -969,6 +1135,7 @@ Implemented architectural concepts:
 
 - .NET 8
 - ASP.NET Core Web API
+- YARP Reverse Proxy
 - Hot Chocolate GraphQL
 - Entity Framework Core
 - LINQ
@@ -1052,16 +1219,26 @@ Implemented architectural concepts:
 - OpenAPI response documentation
 - Product endpoint authorization
 
-## Future
-
-### v0.5 — API Gateway
+## v0.5 — API Gateway ✅
 
 - YARP Reverse Proxy
-- Central API entry point
-- User Service routing
+- Central REST API entry point
 - Product Service routing
-- Authentication forwarding
-- Gateway architecture
+- User Service routing
+- Route configuration
+- Cluster configuration
+- Destination configuration
+- HTTPS communication with destination services
+- Authorization header forwarding
+- JWT-protected endpoints through the Gateway
+- Role-based authorization through the Gateway
+- Centralized Swagger UI
+- Product OpenAPI document through the Gateway
+- User OpenAPI document through the Gateway
+- Swagger proxy routes and path transforms
+- End-to-end Gateway testing
+
+## Future
 
 ### Frontend
 
@@ -1083,41 +1260,8 @@ Implemented architectural concepts:
 - Idempotency
 - Load balancing
 - CDN
-
----
-
-# Next Architecture Phase
-
-The next version will introduce an API Gateway using YARP.
-
-The architecture will evolve from:
-
-```text
-Client
- ├── User.API
- └── Product.API
-```
-
-to:
-
-```text
-                    Client
-                       │
-                       ▼
-               API Gateway
-                   YARP
-                       │
-          ┌────────────┴────────────┐
-          │                         │
-          ▼                         ▼
-      User.API                  Product.API
-          │                         │
-          ▼                         ▼
-    User Database             Product Database
-```
-
-The Gateway will become the primary entry point for clients while User.API
-and Product.API remain independent services.
+- Service discovery
+- Resilience patterns
 
 ---
 
